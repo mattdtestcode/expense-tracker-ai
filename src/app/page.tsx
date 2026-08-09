@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Wallet, CalendarDays, Trophy, Receipt as ReceiptIcon, Plus, Sparkles } from "lucide-react";
+import { Wallet, CalendarDays, Trophy, Receipt as ReceiptIcon, Plus, Sparkles, Download } from "lucide-react";
 import { useExpenses } from "@/context/ExpensesContext";
 import { useToast } from "@/context/ToastContext";
 import { StatTile } from "@/components/dashboard/StatTile";
@@ -13,6 +13,7 @@ import { ExpenseFormModal } from "@/components/expenses/ExpenseFormModal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { categoryVar } from "@/lib/categories";
+import { downloadCsv } from "@/lib/csv";
 import { formatCurrency, monthKeyOf } from "@/lib/format";
 import {
   categoryTotals,
@@ -66,6 +67,15 @@ export default function DashboardPage() {
     setIsFormOpen(false);
   }
 
+  function handleExport() {
+    if (expenses.length === 0) {
+      showToast("Nothing to export.", "error");
+      return;
+    }
+    downloadCsv(expenses);
+    showToast(`Exported ${expenses.length} expense${expenses.length === 1 ? "" : "s"}.`);
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -76,14 +86,24 @@ export default function DashboardPage() {
           <p className="mt-1 text-sm text-[var(--text-secondary)]">Your spending at a glance.</p>
         </div>
         {!isLoading && expenses.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setIsFormOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-[var(--series-1)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90"
-          >
-            <Plus className="h-4 w-4" />
-            Add expense
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="flex items-center gap-1.5 rounded-lg border border-black/10 px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-black/[0.03] dark:border-white/10 dark:hover:bg-white/[0.05]"
+            >
+              <Download className="h-4 w-4" />
+              Export Data
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-[var(--series-1)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90"
+            >
+              <Plus className="h-4 w-4" />
+              Add expense
+            </button>
+          </div>
         )}
       </div>
 
